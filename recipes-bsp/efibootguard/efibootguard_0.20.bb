@@ -15,7 +15,8 @@ SUMMARY = "A bootloader based on UEFI"
 
 SRC_URI = "gitsm://github.com/siemens/efibootguard.git;protocol=https;branch=master \
 "
-SRCREV = "5670b96bffc24e5e23eea5619e1233396f5408e5"
+
+SRCREV = "c6fc548c5cf06afdda2ebd52ba82b4f59e0e1bcf"
 
 S = "${WORKDIR}/git"
 
@@ -28,7 +29,6 @@ COMPATIBLE_HOST = "(x86_64.*|i.86.*)-linux"
 PACKAGES =+ " \
     ${PN}-kernel-stub \
     ${PN}-tools \
-    ${PN}-tools-secure-boot \
     ${PN}-tools-bash-completion \
     ${PN}-tools-zsh-completion \
 "
@@ -51,12 +51,10 @@ FILES:${PN}-tools = " \
     ${bindir}/bg_printenv \
     ${bindir}/bg_setenv \
 "
-
-SUMMARY:${PN}-tools-secure-boot = "Helper utility to create unified kernel images"
-FILES:${PN}-tools-secure-boot = " \
+FILES:${PN}-secureboot += " \
     ${bindir}/bg_gen_unified_kernel \
 "
-RDEPENDS:${PN}-tools-secure-boot += "python3-core"
+#RDEPENDS:${PN} += "python3-core"
 
 FILES:${PN}-staticdev = "${libdir}/lib*.a"
 FILES:${PN}-dev = " \
@@ -74,6 +72,8 @@ FILES:${PN} += " \
 
 do_deploy () {
 	install ${B}/efibootguard*.efi ${DEPLOYDIR}
+	install ${B}/kernel-stub*.efi ${DEPLOYDIR}
+	install ${B}/efibootguardx64.efi ${DEPLOYDIR}/bootx64.efi
 }
 addtask deploy before do_build after do_compile
 
@@ -91,6 +91,7 @@ do_install:class-native () {
 	install -d ${D}${bindir}/
 	install -m755 ${B}/bg_setenv ${D}${bindir}/
 	ln -s bg_setenv ${D}${bindir}/bg_printenv
+	install -m755 ${S}/tools/bg_gen_unified_kernel ${D}${bindir}/
 }
 
 do_install:append() {
