@@ -19,7 +19,6 @@ do_bootdirectdisk[depends] += "${MLPREFIX}efibootguard:do_deploy"
 EFIDIR = "/EFI/BOOT"
 
 inherit fs-uuid
-inherit logging
 
 efi_populate() {
         DEST=$1
